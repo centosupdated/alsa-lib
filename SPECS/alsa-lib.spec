@@ -4,8 +4,8 @@
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
-Version:  1.0.28
-Release:  2%{?prever_dot}%{?dist}
+Version:  1.1.1
+Release:  1%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -14,10 +14,9 @@ Source:   ftp://ftp.alsa-project.org/pub/lib/%{name}-%{version}%{?prever}%{?post
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
-Patch0:   alsa-lib-1.0.24-config.patch
-Patch2:   alsa-lib-1.0.14-glibc-open.patch
-Patch4:   alsa-lib-1.0.16-no-dox-date.patch
-Patch5:   alsa-lib-1.0.28-post.patch
+Patch0:   alsa-lib-1.1.1-post.patch
+Patch1:   alsa-lib-1.1.0-config.patch
+Patch2:   alsa-lib-1.0.16-no-dox-date.patch
 
 BuildRequires:  doxygen
 Requires(post): /sbin/ldconfig, coreutils
@@ -45,10 +44,9 @@ against the ALSA libraries and interfaces.
 
 %prep
 %setup -q -n %{name}-%{version}%{?prever}%{?postver}
-%patch0 -p1 -b .config
-%patch2 -p1 -b .glibc-open
-%patch4 -p1 -b .no-dox-date
-%patch5 -p1 -b .post
+%patch0 -p1 -b .post
+%patch1 -p1 -b .config
+%patch2 -p1 -b .dox-date
 
 %build
 %configure --disable-aload --with-plugindir=%{_libdir}/alsa-lib --disable-alisp
@@ -76,8 +74,8 @@ install -p -m 644 %{SOURCE10} %{buildroot}/etc
 mkdir -p -m 755 %{buildroot}/lib/modprobe.d/
 install -p -m 644 %{SOURCE11} %{buildroot}/lib/modprobe.d/dist-alsa.conf
 # bug#926973, place this file to the doc directory
-mkdir -p -m 755 %{buildroot}%{_defaultdocdir}/%{name}-%{version}/
-install -p -m 644 %{SOURCE12} %{buildroot}%{_defaultdocdir}/%{name}-%{version}/modprobe-dist-oss.conf
+mkdir -p -m 755 %{buildroot}%{_defaultdocdir}/%{name}/
+install -p -m 644 %{SOURCE12} %{buildroot}%{_defaultdocdir}/%{name}/modprobe-dist-oss.conf
 
 # Create UCM directory
 mkdir -p %{buildroot}/%{_datadir}/alsa/ucm
@@ -96,6 +94,7 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %doc COPYING TODO doc/asoundrc.txt
 # file is as old as 0.2.0 / Red Hat bugzilla #510212
 #doc Changelog
+%{_defaultdocdir}/%{name}/modprobe-dist-oss.conf
 %config %{_sysconfdir}/asound.conf
 /%{_lib}/libasound.so.*
 %{_bindir}/aserver
@@ -113,6 +112,10 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %{_datadir}/aclocal/alsa.m4
 
 %changelog
+* Mon Jun  6 2016 Jaroslav Kysela <jkysela@redhat.com> - 1.1.1-1
+- Updated to 1.1.1
+- Resolves: rhbz#1297932
+
 * Tue Sep 16 2014 Jaroslav Kysela <jkysela@redhat.com> - 1.0.28-2
 - Fix minor coverity bug
 
@@ -214,7 +217,7 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 * Tue Jan 20 2009 Jaroslav Kysela <jkysela@redhat.com> - 1.0.19-1
 - Updated to 1.0.19 final
 
-* Wed Nov  4 2008 Jaroslav Kysela <jkysela@redhat.com> - 1.0.18-7
+* Tue Nov  4 2008 Jaroslav Kysela <jkysela@redhat.com> - 1.0.18-7
 - Updated to 1.0.18 final
 
 * Wed Sep 10 2008 Jaroslav Kysela <jkysela@redhat.com> - 1.0.18-6.rc3
@@ -331,7 +334,7 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 - fix for #169729 - Kernel update makes snd-atiixp-modem & slmodemd fail
 - new ainit (0.7) should fix some problems with root users
 
-* Tue Jan 12 2006 Martin Stransky <stransky@redhat.com> 1.0.11-1.rc2
+* Thu Jan 12 2006 Martin Stransky <stransky@redhat.com> 1.0.11-1.rc2
 - new upstream version
 
 * Tue Jan  3 2006 Jesse Keating <jkeating@redhat.com> 1.0.10rf-4
@@ -391,7 +394,7 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 * Mon Mar  7 2005 Martin Stransky <stransky@redhat.com> 1.0.8-4.devel
 - gcc4 patch
 
-* Wed Feb 15 2005 Martin Stransky <stransky@redhat.com> 1.0.8-3.devel
+* Tue Feb 15 2005 Martin Stransky <stransky@redhat.com> 1.0.8-3.devel
 - add $RPM_OPT_FLAGS to CFLAGS
 
 * Fri Feb 11 2005 Martin Stransky <stransky@redhat.com> 1.0.8-2.devel
@@ -459,5 +462,5 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 * Wed Nov 26 2003 Than Ngo <than@redhat.com> 0.9.8-2
 - fixed dependant libraries check on x86_64
 
-* Mon Nov  4 2003 Bill Nottingham <notting@redhat.com> - 0.9.8-1
+* Tue Nov  4 2003 Bill Nottingham <notting@redhat.com> - 0.9.8-1
 - initial build, modify spec file from Matthias Saou
