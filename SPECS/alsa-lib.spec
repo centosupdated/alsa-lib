@@ -4,8 +4,8 @@
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
-Version:  1.1.1
-Release:  1%{?prever_dot}%{?dist}
+Version:  1.1.3
+Release:  3%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -14,11 +14,11 @@ Source:   ftp://ftp.alsa-project.org/pub/lib/%{name}-%{version}%{?prever}%{?post
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
-Patch0:   alsa-lib-1.1.1-post.patch
+Patch0:   alsa-lib-1.1.3-post.patch
 Patch1:   alsa-lib-1.1.0-config.patch
-Patch2:   alsa-lib-1.0.16-no-dox-date.patch
 
 BuildRequires:  doxygen
+BuildRequires:  autoconf automake libtool
 Requires(post): /sbin/ldconfig, coreutils
 
 %description
@@ -46,7 +46,7 @@ against the ALSA libraries and interfaces.
 %setup -q -n %{name}-%{version}%{?prever}%{?postver}
 %patch0 -p1 -b .post
 %patch1 -p1 -b .config
-%patch2 -p1 -b .dox-date
+autoreconf -f -i
 
 %build
 %configure --disable-aload --with-plugindir=%{_libdir}/alsa-lib --disable-alisp
@@ -81,9 +81,11 @@ install -p -m 644 %{SOURCE12} %{buildroot}%{_defaultdocdir}/%{name}/modprobe-dis
 mkdir -p %{buildroot}/%{_datadir}/alsa/ucm
 # Remove all UCM files (should be selected by architecture)
 rm -rf %{buildroot}/%{_datadir}/alsa/ucm/*
+# Remove smixer .so modules
+rm -rf %{buildroot}/%{_libdir}/alsa-lib/smixer
 
 #Remove libtool archives.
-find %{buildroot} -name '*.la' -exec rm -f {} ';'
+find %{buildroot} -name '*.la' -delete
 
 %post -p /sbin/ldconfig
 
@@ -98,7 +100,7 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %config %{_sysconfdir}/asound.conf
 /%{_lib}/libasound.so.*
 %{_bindir}/aserver
-%{_libdir}/alsa-lib/
+#%{_libdir}/alsa-lib/
 %{_datadir}/alsa/
 /lib/modprobe.d/dist-*
 
@@ -112,6 +114,10 @@ find %{buildroot} -name '*.la' -exec rm -f {} ';'
 %{_datadir}/aclocal/alsa.m4
 
 %changelog
+* Wed Mar  1 2017 Jaroslav Kysela <jkysela@redhat.com> - 1.1.3-3
+- Updated to 1.1.3
+- Resolves: rhbz#1399508
+
 * Mon Jun  6 2016 Jaroslav Kysela <jkysela@redhat.com> - 1.1.1-1
 - Updated to 1.1.1
 - Resolves: rhbz#1297932
