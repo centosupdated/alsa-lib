@@ -4,7 +4,7 @@
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
-Version:  1.1.4.1
+Version:  1.1.6
 Release:  2%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
@@ -14,7 +14,7 @@ Source:   ftp://ftp.alsa-project.org/pub/lib/%{name}-%{version}%{?prever}%{?post
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
-Patch0:   alsa-lib-1.1.4.1-post.patch
+Patch0:   alsa-lib-1.1.6-post.patch
 Patch1:   alsa-lib-1.1.0-config.patch
 
 BuildRequires:  doxygen
@@ -100,7 +100,7 @@ find %{buildroot} -name '*.la' -delete
 %config %{_sysconfdir}/asound.conf
 /%{_lib}/libasound.so.*
 %{_bindir}/aserver
-#%{_libdir}/alsa-lib/
+#{_libdir}/alsa-lib/
 %{_datadir}/alsa/
 /lib/modprobe.d/dist-*
 
@@ -114,6 +114,10 @@ find %{buildroot} -name '*.la' -delete
 %{_datadir}/aclocal/alsa.m4
 
 %changelog
+* Tue May 22 2018 Jaroslav Kysela <jkysela@redhat.com> - 1.1.6-2
+- Updated to 1.1.6
+- Resolves: rhbz#1578680
+
 * Sun Oct 22 2017 Jaroslav Kysela <jkysela@redhat.com> - 1.1.4.1-2
 - Updated to 1.1.4.1
 - Resolves: rhbz#1485645
