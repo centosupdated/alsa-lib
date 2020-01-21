@@ -2,18 +2,25 @@
 #define  prever_dot .rc3
 #define  postver    a
 
+%define version_alsa_lib  1.2.1.2
+%define version_alsa_ucm  1.2.1.2
+%define version_alsa_tplg 1.2.1
+
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
-Version:  1.1.9
-Release:  4%{?prever_dot}%{?dist}
+Version:  %{version_alsa_lib}
+Release:  2%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
 
 Source:   ftp://ftp.alsa-project.org/pub/lib/%{name}-%{version}%{?prever}%{?postver}.tar.bz2
+Source1:  ftp://ftp.alsa-project.org/pub/lib/alsa-ucm-conf-%{version_alsa_ucm}.tar.bz2
+Source2:  ftp://ftp.alsa-project.org/pub/lib/alsa-topology-conf-%{version_alsa_tplg}.tar.bz2
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
+Source20: sof-hda-dsp-HiFi.conf
 Patch0:   alsa-git.patch
 Patch1:   alsa-lib-1.1.9-config.patch
 Patch2:   alsa-lib-1.0.14-glibc-open.patch
@@ -47,7 +54,8 @@ against the ALSA libraries and interfaces.
 Summary:   ALSA Use Case Manager configuration
 Group:     System Environment/Libraries
 BuildArch: noarch
-Requires:  %{name} = %{version}-%{release}
+License:   BSD
+Requires:  %{name} >= %{version_alsa_ucm}
 
 %description -n alsa-ucm
 The Advanced Linux Sound Architecture (ALSA) Universal Configuration 
@@ -57,7 +65,8 @@ Manager allows configuration of Audio input/output names and routing
 Summary:   ALSA Topology configuration
 Group:     System Environment/Libraries
 BuildArch: noarch
-Requires:  %{name} = %{version}-%{release}
+License:   BSD
+Requires:  %{name} >= %{version_alsa_tplg}
 
 %description -n alsa-topology
 The Advanced Linux Sound Architecture (ALSA) topology configuration
@@ -89,6 +98,8 @@ make DESTDIR=%{buildroot} install
 mkdir -p %{buildroot}/%{_lib}
 mv %{buildroot}%{_libdir}/libasound.so.* %{buildroot}/%{_lib}
 ln -snf ../../%{_lib}/libasound.so.2 %{buildroot}%{_libdir}/libasound.so
+mv %{buildroot}%{_libdir}/libatopology.so.* %{buildroot}/%{_lib}
+ln -snf ../../%{_lib}/libatopology.so.2 %{buildroot}%{_libdir}/libatopology.so
 
 # Install global configuration files
 mkdir -p -m 755 %{buildroot}/etc
@@ -100,11 +111,22 @@ install -p -m 644 %{SOURCE11} %{buildroot}%{sysmodprobedir}/dist-alsa.conf
 # bug#926973, place this file to the doc directory
 install -p -m 644 %{SOURCE12} .
 
-# Create UCM directory
+# Create UCM directories
 mkdir -p %{buildroot}/%{_datadir}/alsa/ucm
+mkdir -p %{buildroot}/%{_datadir}/alsa/ucm2
+
+# Unpack UCMs
+tar xvjf %{SOURCE1} -C %{buildroot}/%{_datadir}/alsa ucm ucm2
+
+# Workaround for old pulseaudio
+if [ "%version_alsa_ucm" != "1.2.1.2" ]; then echo "Remove!"; exit 1; fi
+cp %{SOURCE20} %{buildroot}/%{_datadir}/alsa/ucm2/sof-hda-dsp/HiFi.conf
 
 # Create topology directory
 mkdir -p %{buildroot}/%{_datadir}/alsa/topology
+
+# Unpack topologies
+tar xvjf %{SOURCE2} -C %{buildroot}/%{_datadir}/alsa topology
 
 # Remove libtool archives.
 find %{buildroot} -name '*.la' -delete
@@ -122,10 +144,12 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %doc doc/asoundrc.txt modprobe-dist-oss.conf
 %config %{_sysconfdir}/asound.conf
 /%{_lib}/libasound.so.*
+/%{_lib}/libatopology.so.*
 %{_bindir}/aserver
 #{_libdir}/alsa-lib/
 %{_datadir}/alsa/
 %exclude %{_datadir}/alsa/ucm
+%exclude %{_datadir}/alsa/ucm2
 %exclude %{_datadir}/alsa/topology
 %{sysmodprobedir}/dist-*
 
@@ -134,16 +158,28 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_includedir}/alsa/
 %{_includedir}/sys/asoundlib.h
 %{_libdir}/libasound.so
+%{_libdir}/libatopology.so
 %{_libdir}/pkgconfig/alsa.pc
+%{_libdir}/pkgconfig/alsa-topology.pc
 %{_datadir}/aclocal/alsa.m4
 
 %files -n alsa-ucm
+# BSD
 %{_datadir}/alsa/ucm
+%{_datadir}/alsa/ucm2
 
 %files -n alsa-topology
+# BSD
 %{_datadir}/alsa/topology
 
 %changelog
+* Tue Dec 10 2019 Jaroslav Kysela <perex@perex.cz> - 1.2.1.2-2
+- Updated to 1.2.1.2
+- UCM fixes
+
+* Fri Nov 15 2019 Jaroslav Kysela <perex@perex.cz> - 1.2.1-2
+- Updated to 1.2.1
+
 * Mon May 27 2019 Jaroslav Kysela <perex@perex.cz> - 1.1.9-4
 - Moved topology files to alsa-topology
 - Updated to 1.1.9
