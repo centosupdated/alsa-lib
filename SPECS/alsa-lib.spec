@@ -2,14 +2,14 @@
 #define  prever_dot .rc3
 #define  postver    a
 
-%define version_alsa_lib  1.2.1.2
-%define version_alsa_ucm  1.2.1.2
-%define version_alsa_tplg 1.2.1
+%define version_alsa_lib  1.2.3.2
+%define version_alsa_ucm  1.2.3
+%define version_alsa_tplg 1.2.3
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  2%{?prever_dot}%{?dist}
+Release:  1%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -20,9 +20,8 @@ Source2:  ftp://ftp.alsa-project.org/pub/lib/alsa-topology-conf-%{version_alsa_t
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
-Source20: sof-hda-dsp-HiFi.conf
 Patch0:   alsa-git.patch
-Patch1:   alsa-lib-1.1.9-config.patch
+Patch1:   alsa-lib-1.2.3-config.patch
 Patch2:   alsa-lib-1.0.14-glibc-open.patch
 
 BuildRequires:  doxygen
@@ -94,13 +93,6 @@ make doc
 
 make DESTDIR=%{buildroot} install
 
-# We need the library to be available even before /usr might be mounted
-mkdir -p %{buildroot}/%{_lib}
-mv %{buildroot}%{_libdir}/libasound.so.* %{buildroot}/%{_lib}
-ln -snf ../../%{_lib}/libasound.so.2 %{buildroot}%{_libdir}/libasound.so
-mv %{buildroot}%{_libdir}/libatopology.so.* %{buildroot}/%{_lib}
-ln -snf ../../%{_lib}/libatopology.so.2 %{buildroot}%{_libdir}/libatopology.so
-
 # Install global configuration files
 mkdir -p -m 755 %{buildroot}/etc
 install -p -m 644 %{SOURCE10} %{buildroot}/etc
@@ -116,17 +108,13 @@ mkdir -p %{buildroot}/%{_datadir}/alsa/ucm
 mkdir -p %{buildroot}/%{_datadir}/alsa/ucm2
 
 # Unpack UCMs
-tar xvjf %{SOURCE1} -C %{buildroot}/%{_datadir}/alsa ucm ucm2
-
-# Workaround for old pulseaudio
-if [ "%version_alsa_ucm" != "1.2.1.2" ]; then echo "Remove!"; exit 1; fi
-cp %{SOURCE20} %{buildroot}/%{_datadir}/alsa/ucm2/sof-hda-dsp/HiFi.conf
+tar xvjf %{SOURCE1} -C %{buildroot}/%{_datadir}/alsa --strip-components=1 "*/ucm" "*/ucm2"
 
 # Create topology directory
 mkdir -p %{buildroot}/%{_datadir}/alsa/topology
 
 # Unpack topologies
-tar xvjf %{SOURCE2} -C %{buildroot}/%{_datadir}/alsa topology
+tar xvjf %{SOURCE2} -C %{buildroot}/%{_datadir}/alsa --strip-components=1 "*/topology"
 
 # Remove libtool archives.
 find %{buildroot} -name '*.la' -delete
@@ -143,8 +131,8 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %license COPYING
 %doc doc/asoundrc.txt modprobe-dist-oss.conf
 %config %{_sysconfdir}/asound.conf
-/%{_lib}/libasound.so.*
-/%{_lib}/libatopology.so.*
+/%{_libdir}/libasound.so.*
+/%{_libdir}/libatopology.so.*
 %{_bindir}/aserver
 #{_libdir}/alsa-lib/
 %{_datadir}/alsa/
@@ -173,6 +161,12 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/topology
 
 %changelog
+* Mon Jun 29 2020 Jaroslav Kysela <perex@perex.cz> - 1.2.3.2-1
+- update to 1.2.3.2
+
+* Tue Mar 17 2020 Jaroslav Kysela <perex@perex.cz> - 1.2.1.2-3
+- Fix for HDA Intel dual codecs
+
 * Tue Dec 10 2019 Jaroslav Kysela <perex@perex.cz> - 1.2.1.2-2
 - Updated to 1.2.1.2
 - UCM fixes
