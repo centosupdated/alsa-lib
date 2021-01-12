@@ -9,7 +9,7 @@
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  3%{?prever_dot}%{?dist}
+Release:  4%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -20,7 +20,8 @@ Source2:  ftp://ftp.alsa-project.org/pub/lib/alsa-topology-conf-%{version_alsa_t
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
-#Patch0:   alsa-git.patch
+Source20: alsa-ucm-git.patch
+Patch0:   alsa-git.patch
 Patch1:   alsa-lib-1.2.3-config.patch
 Patch2:   alsa-lib-1.0.14-glibc-open.patch
 
@@ -73,7 +74,7 @@ contains alsa-lib configuration of SoC topology
 
 %prep
 %setup -q -n %{name}-%{version}%{?prever}%{?postver}
-#patch0 -p1 -b .alsa-git
+%patch0 -p1 -b .alsa-git
 %patch1 -p1 -b .config
 %patch2 -p1 -b .glibc-open
 
@@ -109,6 +110,7 @@ mkdir -p %{buildroot}/%{_datadir}/alsa/ucm2
 
 # Unpack UCMs
 tar xvjf %{SOURCE1} -C %{buildroot}/%{_datadir}/alsa --strip-components=1 "*/ucm" "*/ucm2"
+patch -d %{buildroot}/%{_datadir}/alsa -p1 < %{SOURCE20}
 
 # Create topology directory
 mkdir -p %{buildroot}/%{_datadir}/alsa/topology
@@ -161,6 +163,9 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/topology
 
 %changelog
+* Fri Jan  8 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.4-4
+- Apply fixes from upstream (alsa-lib, alsa-ucm-conf)
+
 * Mon Oct 19 2020 Jaroslav Kysela <perex@perex.cz> - 1.2.4-3
 - Updated to 1.2.4
 
