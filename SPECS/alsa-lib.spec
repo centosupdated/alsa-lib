@@ -2,14 +2,14 @@
 #define  prever_dot .rc3
 #define  postver    a
 
-%define version_alsa_lib  1.2.4
-%define version_alsa_ucm  1.2.4
-%define version_alsa_tplg 1.2.4
+%define version_alsa_lib  1.2.5
+%define version_alsa_ucm  1.2.5
+%define version_alsa_tplg 1.2.5
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  5%{?prever_dot}%{?dist}
+Release:  4%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -163,6 +163,9 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/topology
 
 %changelog
+* Mon Jun 14 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.5-4
+- Updated to 1.2.5
+
 * Mon Feb  1 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.4-5
 - Apply fixes from upstream (alsa-lib, alsa-ucm-conf)
 
