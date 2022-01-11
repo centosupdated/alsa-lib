@@ -2,14 +2,14 @@
 #define  prever_dot .rc3
 #define  postver    a
 
-%define version_alsa_lib  1.2.5.1
-%define version_alsa_ucm  1.2.5.1
+%define version_alsa_lib  1.2.6.1
+%define version_alsa_ucm  1.2.6.3
 %define version_alsa_tplg 1.2.5
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  2%{?prever_dot}%{?dist}
+Release:  1%{?prever_dot}%{?dist}
 License:  LGPLv2+
 URL:      http://www.alsa-project.org/
 
@@ -52,7 +52,7 @@ against the ALSA libraries and interfaces.
 Summary:   ALSA Use Case Manager configuration
 BuildArch: noarch
 License:   BSD
-Requires:  %{name} >= %{version_alsa_ucm}
+Requires:  %{name} >= %{version_alsa_lib}
 
 %description -n alsa-ucm
 The Advanced Linux Sound Architecture (ALSA) Use Case Manager configuration
@@ -62,7 +62,7 @@ contains alsa-lib configuration of Audio input/output names and routing
 Summary:   ALSA Topology configuration
 BuildArch: noarch
 License:   BSD
-Requires:  %{name} >= %{version_alsa_tplg}
+Requires:  %{name} >= %{version_alsa_lib}
 
 %description -n alsa-topology
 The Advanced Linux Sound Architecture (ALSA) topology configuration
@@ -167,6 +167,9 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/topology
 
 %changelog
+* Mon Dec 20 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.6.1-1
+- update to alsa-lib 1.2.6.1 and alsa-ucm-conf 1.2.6.3
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.2.5.1-2
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
