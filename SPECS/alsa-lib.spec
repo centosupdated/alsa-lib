@@ -2,14 +2,14 @@
 #define  prever_dot .rc3
 #define  postver    a
 
-%define version_alsa_lib  1.2.5
-%define version_alsa_ucm  1.2.5
+%define version_alsa_lib  1.2.6.1
+%define version_alsa_ucm  1.2.6.3
 %define version_alsa_tplg 1.2.5
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  4%{?prever_dot}%{?dist}
+Release:  3%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -55,7 +55,7 @@ Summary:   ALSA Use Case Manager configuration
 Group:     System Environment/Libraries
 BuildArch: noarch
 License:   BSD
-Requires:  %{name} >= %{version_alsa_ucm}
+Requires:  %{name} >= %{version_alsa_lib}
 
 %description -n alsa-ucm
 The Advanced Linux Sound Architecture (ALSA) Universal Configuration 
@@ -66,7 +66,7 @@ Summary:   ALSA Topology configuration
 Group:     System Environment/Libraries
 BuildArch: noarch
 License:   BSD
-Requires:  %{name} >= %{version_alsa_tplg}
+Requires:  %{name} >= %{version_alsa_lib}
 
 %description -n alsa-topology
 The Advanced Linux Sound Architecture (ALSA) topology configuration
@@ -163,6 +163,12 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/topology
 
 %changelog
+* Fri Feb 11 2022 Jaroslav Kysela <perex@perex.cz> - 1.2.6.1-3
+- import fixes from upstream (UCM: AMD ACP6x, HDA, sof-hda-dsp)
+
+* Mon Dec 20 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.6.1-1
+- Updated to alsa-lib 1.2.6.1 and alsa-ucm-conf 1.2.6.3
+
 * Mon Jun 14 2021 Jaroslav Kysela <perex@perex.cz> - 1.2.5-4
 - Updated to 1.2.5
 
