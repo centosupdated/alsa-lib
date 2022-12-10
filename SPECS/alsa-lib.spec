@@ -2,9 +2,13 @@
 #define  prever_dot .rc3
 #define  postver    a
 
-%define version_alsa_lib  1.2.7.2
-%define version_alsa_ucm  1.2.7.2
+%define version_alsa_lib  1.2.8
+%define version_alsa_ucm  1.2.8
 %define version_alsa_tplg 1.2.5
+
+%if 0%{?rhel}
+%global _without_topology 1
+%endif
 
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
@@ -16,7 +20,9 @@ URL:      http://www.alsa-project.org/
 
 Source:   ftp://ftp.alsa-project.org/pub/lib/%{name}-%{version}%{?prever}%{?postver}.tar.bz2
 Source1:  ftp://ftp.alsa-project.org/pub/lib/alsa-ucm-conf-%{version_alsa_ucm}.tar.bz2
+%if 0%{!?_without_topology:1}
 Source2:  ftp://ftp.alsa-project.org/pub/lib/alsa-topology-conf-%{version_alsa_tplg}.tar.bz2
+%endif
 Source10: asound.conf
 Source11: modprobe-dist-alsa.conf
 Source12: modprobe-dist-oss.conf
@@ -61,16 +67,20 @@ Requires:  %{name} >= %{version_alsa_lib}
 The Advanced Linux Sound Architecture (ALSA) Universal Configuration 
 Manager allows configuration of Audio input/output names and routing
 
+%if 0%{!?_without_topology:1}
 %package  -n alsa-topology
 Summary:   ALSA Topology configuration
 Group:     System Environment/Libraries
 BuildArch: noarch
 License:   BSD
 Requires:  %{name} >= %{version_alsa_lib}
+%endif
 
+%if 0%{!?_without_topology:1}
 %description -n alsa-topology
 The Advanced Linux Sound Architecture (ALSA) topology configuration
 contains alsa-lib configuration of SoC topology
+%endif
 
 %prep
 %setup -q -n %{name}-%{version}%{?prever}%{?postver}
@@ -116,7 +126,9 @@ patch -d %{buildroot}/%{_datadir}/alsa -p1 < %{SOURCE20}
 mkdir -p %{buildroot}/%{_datadir}/alsa/topology
 
 # Unpack topologies
+%if 0%{!?_without_topology:1}
 tar xvjf %{SOURCE2} -C %{buildroot}/%{_datadir}/alsa --strip-components=1 "*/topology"
+%endif
 
 # Remove libtool archives.
 find %{buildroot} -name '*.la' -delete
@@ -158,11 +170,17 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %{_datadir}/alsa/ucm
 %{_datadir}/alsa/ucm2
 
+%if 0%{!?_without_topology:1}
 %files -n alsa-topology
 # BSD
 %{_datadir}/alsa/topology
+%endif
 
 %changelog
+* Mon Oct 24 2022 Jaroslav Kysela <perex@perex.cz> - 1.2.8-1
+- update to alsa-lib 1.2.8 and alsa-ucm-conf 1.2.8
+- remove alsa-topology package for rhel
+
 * Fri Jul  8 2022 Jaroslav Kysela <perex@perex.cz> - 1.2.7.2-1
 - Updated to 1.2.7.2
 
