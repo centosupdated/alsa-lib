@@ -13,7 +13,7 @@
 Summary:  The Advanced Linux Sound Architecture (ALSA) library
 Name:     alsa-lib
 Version:  %{version_alsa_lib}
-Release:  1%{?prever_dot}%{?dist}
+Release:  2%{?prever_dot}%{?dist}
 License:  LGPLv2+
 Group:    System Environment/Libraries
 URL:      http://www.alsa-project.org/
@@ -177,7 +177,7 @@ rm %{buildroot}/%{_includedir}/asoundlib.h
 %endif
 
 %changelog
-* Mon Oct 24 2022 Jaroslav Kysela <perex@perex.cz> - 1.2.8-1
+* Thu Jan  5 2023 Jaroslav Kysela <perex@perex.cz> - 1.2.8-2
 - update to alsa-lib 1.2.8 and alsa-ucm-conf 1.2.8
 - remove alsa-topology package for rhel
 
